@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Créditos: Ingeniería en Sistemas Computacionales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ---------- THEME TOKENS ---------- */
+  :root{
+    --bg:#EEF2F8;
+    --bg-grid:rgba(23,35,58,0.055);
+    --surface:#FFFFFF;
+    --surface-alt:#E6ECF5;
+    --surface-raised:#FFFFFF;
+    --ink:#152238;
+    --ink-dim:#5B6C86;
+    --ink-faint:#8B99B0;
+    --line:rgba(21,34,56,0.12);
+    --accent:#B8721A;
+    --accent-ink:#3A2607;
+    --cat-basica:#2F8F5B;
+    --cat-ingenieria:#B98A16;
+    --cat-social:#3E6FCC;
+    --cat-aplicada:#AE3A46;
+    --cat-complementaria:#C06A2C;
+    --shadow:0 1px 2px rgba(21,34,56,0.06), 0 8px 24px -12px rgba(21,34,56,0.18);
+    --focus:#B8721A;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0B1220;
+      --bg-grid:rgba(150,180,225,0.065);
+      --surface:#121C2E;
+      --surface-alt:#1B2A42;
+      --surface-raised:#182640;
+      --ink:#EAF1FB;
+      --ink-dim:#93A6C4;
+      --ink-faint:#5E7192;
+      --line:rgba(148,178,225,0.14);
+      --accent:#F2A93C;
+      --accent-ink:#241705;
+      --cat-basica:#4CAE7B;
+      --cat-ingenieria:#E4C14B;
+      --cat-social:#6E9BE8;
+      --cat-aplicada:#E0707B;
+      --cat-complementaria:#E39257;
+      --shadow:0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -14px rgba(0,0,0,0.6);
+      --focus:#F2A93C;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B1220;
+    --bg-grid:rgba(150,180,225,0.065);
+    --surface:#121C2E;
+    --surface-alt:#1B2A42;
+    --surface-raised:#182640;
+    --ink:#EAF1FB;
+    --ink-dim:#93A6C4;
+    --ink-faint:#5E7192;
+    --line:rgba(148,178,225,0.14);
+    --accent:#F2A93C;
+    --accent-ink:#241705;
+    --cat-basica:#4CAE7B;
+    --cat-ingenieria:#E4C14B;
+    --cat-social:#6E9BE8;
+    --cat-aplicada:#E0707B;
+    --cat-complementaria:#E39257;
+    --shadow:0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -14px rgba(0,0,0,0.6);
+    --focus:#F2A93C;
+    color-scheme: dark;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px) 0 0/ 28px 28px,
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px) 0 0/ 28px 28px,
+      var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding-bottom:64px;
+  }
+  .mono{font-family:"IBM Plex Mono", ui-monospace, monospace;}
+  a{color:inherit;}
+  button{font-family:inherit;}
+  ::selection{background:var(--accent); color:var(--accent-ink);}
+  :focus-visible{outline:2px solid var(--focus); outline-offset:2px; border-radius:4px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ---------- TOP BAR ---------- */
+  .topbar{
+    max-width:1180px; margin:0 auto; padding:22px 20px 10px;
+    display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+  }
+  .brand{display:flex; flex-direction:column; gap:4px;}
+  .brand .tag{
+    font-size:0.72rem; letter-spacing:0.02em; color:var(--ink-faint);
+    font-family:"IBM Plex Mono", monospace;
+  }
+  .brand h1{
+    margin:0; font-size:clamp(1.4rem, 3vw, 1.9rem); font-weight:700; letter-spacing:-0.01em;
+  }
+  .brand p{margin:2px 0 0; color:var(--ink-dim); font-size:0.92rem; max-width:46ch;}
+  .theme-btn{
+    border:1px solid var(--line); background:var(--surface); color:var(--ink);
+    width:40px; height:40px; border-radius:10px; cursor:pointer; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center; font-size:1.05rem;
+    box-shadow:var(--shadow);
+  }
+  .theme-btn:hover{border-color:var(--accent);}
+
+  /* ---------- SUMMARY / GAUGE PANEL ---------- */
+  .panel{
+    max-width:1180px; margin:14px auto 0; padding:20px;
+    background:var(--surface); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow);
+    position:sticky; top:12px; z-index:30;
+    backdrop-filter:blur(6px);
+  }
+  .panel-grid{
+    display:grid; grid-template-columns:auto 1fr; gap:26px; align-items:center;
+  }
+  .gauge-wrap{display:flex; flex-direction:column; align-items:center; gap:2px; min-width:150px;}
+  .gauge{position:relative; width:150px; height:150px;}
+  .gauge svg{width:100%; height:100%; transform:rotate(-90deg);}
+  .gauge-track{fill:none; stroke:var(--surface-alt); stroke-width:10;}
+  .gauge-fill{fill:none; stroke:var(--accent); stroke-width:10; stroke-linecap:round;
+    transition:stroke-dashoffset 0.5s cubic-bezier(.4,0,.2,1);}
+  .gauge-center{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .gauge-center .num{font-size:1.5rem; font-weight:600; line-height:1;}
+  .gauge-center .den{font-size:0.72rem; color:var(--ink-dim); margin-top:3px;}
+  .status-line{font-size:0.82rem; color:var(--ink-dim); text-align:center; max-width:170px;}
+
+  .cats{display:flex; flex-direction:column; gap:9px;}
+  .cat-row{display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center;}
+  .cat-row .lbl{font-size:0.82rem; color:var(--ink-dim); display:flex; align-items:center; gap:7px;}
+  .cat-dot{width:9px; height:9px; border-radius:2px; flex:0 0 auto;}
+  .cat-track{grid-column:1/-1; height:7px; border-radius:4px; background:var(--surface-alt); overflow:hidden;}
+  .cat-fill{height:100%; border-radius:4px; transition:width 0.5s cubic-bezier(.4,0,.2,1);}
+  .cat-num{font-size:0.78rem; color:var(--ink-faint); white-space:nowrap;}
+
+  .controls{
+    max-width:1180px; margin:14px auto 0; padding:0 20px;
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+  }
+  .controls input[type="search"]{
+    flex:1 1 200px; min-width:160px; padding:9px 12px; border-radius:9px;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:0.88rem;
+  }
+  .btn{
+    padding:9px 14px; border-radius:9px; border:1px solid var(--line); background:var(--surface);
+    color:var(--ink); font-size:0.85rem; cursor:pointer; white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--accent);}
+  .btn.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600;}
+  .toast{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(8px);
+    background:var(--ink); color:var(--bg); padding:9px 16px; border-radius:9px; font-size:0.85rem;
+    opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; z-index:80;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* ---------- TIMELINE / SEMESTERS ---------- */
+  .timeline{
+    max-width:1180px; margin:22px auto 0; padding:0 20px 0 20px;
+    position:relative;
+  }
+  .timeline::before{
+    content:""; position:absolute; left:32px; top:6px; bottom:6px; width:2px;
+    background:var(--line);
+  }
+  .sem{position:relative; padding-left:66px; margin-bottom:26px;}
+  .sem-node{
+    position:absolute; left:20px; top:2px; width:26px; height:26px; border-radius:50%;
+    background:var(--surface); border:2px solid var(--line); display:flex; align-items:center; justify-content:center;
+    font-family:"IBM Plex Mono", monospace; font-size:0.75rem; font-weight:600; color:var(--ink-dim);
+    transition:border-color .3s, color .3s;
+  }
+  .sem.complete .sem-node{border-color:var(--accent); color:var(--accent);}
+  .sem-head{
+    display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 14px; margin-bottom:10px;
+  }
+  .sem-head h2{margin:0; font-size:1.05rem; font-weight:700;}
+  .sem-head .sub{font-size:0.8rem; color:var(--ink-dim);}
+  .sem-head .sub .mono{color:var(--ink-faint);}
+  .sem-head button{
+    margin-left:auto; background:none; border:none; color:var(--ink-faint); font-size:0.76rem;
+    cursor:pointer; text-decoration:underline; text-underline-offset:2px; padding:2px;
+  }
+  .sem-head button:hover{color:var(--accent);}
+
+  .cards{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px;
+  }
+  .card{
+    --accent-color:var(--cat-ingenieria);
+    display:flex; align-items:flex-start; gap:9px; padding:11px 12px;
+    background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--accent-color);
+    border-radius:10px; cursor:pointer; transition:background .2s, border-color .2s, transform .12s;
+  }
+  .card:active{transform:scale(0.99);}
+  .card.checked{
+    background:var(--surface-alt);
+    background:color-mix(in srgb, var(--accent-color) 13%, var(--surface));
+    border-color:var(--accent-color);
+  }
+  .card input[type="checkbox"]{
+    margin-top:2px; width:16px; height:16px; accent-color:var(--accent-color); cursor:pointer; flex:0 0 auto;
+  }
+  .card .txt{display:flex; flex-direction:column; gap:5px; min-width:0;}
+  .card .name{font-size:0.86rem; line-height:1.28; font-weight:500;}
+  .card .cr{font-size:0.72rem; color:var(--ink-faint);}
+  .card.hidden{display:none;}
+
+  footer{
+    max-width:1180px; margin:30px auto 0; padding:16px 20px 0; border-top:1px solid var(--line);
+    font-size:0.78rem; color:var(--ink-faint); display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:space-between;
+  }
+  footer button{background:none; border:none; color:var(--ink-faint); text-decoration:underline; cursor:pointer; font-size:0.78rem; padding:0;}
+  footer button:hover{color:var(--accent);}
+
+  @media (max-width:640px){
+    .panel-grid{grid-template-columns:1fr; justify-items:center;}
+    .cats{width:100%;}
+    .timeline::before{left:18px;}
+    .sem{padding-left:46px;}
+    .sem-node{left:6px; width:22px; height:22px; font-size:0.68rem;}
+    .panel{position:static;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="tag">ESCOM · IPN · Plan 2020</span>
+    <h1>Calculadora de créditos</h1>
+    <p>Ingeniería en Sistemas Computacionales. Marca las materias que ya acreditaste para ver cuántos créditos llevas del plan.</p>
+  </div>
+  <button class="theme-btn" id="themeBtn" aria-label="Cambiar tema" title="Cambiar tema">◐</button>
+</div>
+
+<div class="panel">
+  <div class="panel-grid">
+    <div class="gauge-wrap">
+      <div class="gauge">
+        <svg viewBox="0 0 140 140">
+          <circle class="gauge-track" cx="70" cy="70" r="60"></circle>
+          <circle class="gauge-fill" id="gaugeFill" cx="70" cy="70" r="60" stroke-dasharray="377" stroke-dashoffset="377"></circle>
+        </svg>
+        <div class="gauge-center">
+          <div class="num mono" id="gaugeNum">0</div>
+          <div class="den">de 387 créditos</div>
+        </div>
+      </div>
+      <div class="status-line" id="statusLine">Aún no marcas ninguna materia.</div>
+    </div>
+    <div class="cats" id="catList"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <input type="search" id="searchBox" placeholder="Buscar materia…" aria-label="Buscar materia">
+  <button class="btn" id="selectAllBtn">Seleccionar todo</button>
+  <button class="btn" id="clearAllBtn">Limpiar selección</button>
+  <button class="btn primary" id="copyBtn">Copiar resumen</button>
+</div>
+
+<div class="timeline" id="timeline"></div>
+
+<footer>
+  <span>Herramienta hecha por un estudiante, no es un documento oficial de ESCOM ni del IPN. Verifica tus créditos reales en tu kárdex.</span>
+  <button id="resetBtn">Borrar datos guardados en este navegador</button>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var CATS = {
+    basica:        {label:"Ciencias Básicas",                 varName:"--cat-basica"},
+    ingenieria:    {label:"Ciencias de la Ingeniería",         varName:"--cat-ingenieria"},
+    social:        {label:"Ciencias Sociales y Humanidades",   varName:"--cat-social"},
+    aplicada:      {label:"Ingeniería Aplicada",                varName:"--cat-aplicada"},
+    complementaria:{label:"Actividades Complementarias",       varName:"--cat-complementaria"}
+  };
+
+  var SEMESTERS = [
+    {n:1, subjects:[
+      {id:"s1_1", name:"Cálculo", cr:7.5, cat:"basica"},
+      {id:"s1_2", name:"Análisis Vectorial", cr:7.5, cat:"basica"},
+      {id:"s1_3", name:"Matemáticas Discretas", cr:10.5, cat:"basica"},
+      {id:"s1_4", name:"Comunicación Oral y Escrita", cr:7.5, cat:"social"},
+      {id:"s1_5", name:"Fundamentos de Programación", cr:7.5, cat:"ingenieria"}
+    ]},
+    {n:2, subjects:[
+      {id:"s2_1", name:"Álgebra Lineal", cr:9, cat:"basica"},
+      {id:"s2_2", name:"Cálculo Aplicado", cr:7.5, cat:"basica"},
+      {id:"s2_3", name:"Mecánica y Electromagnetismo", cr:10.5, cat:"basica"},
+      {id:"s2_4", name:"Ingeniería, Ética y Sociedad", cr:9, cat:"social"},
+      {id:"s2_5", name:"Fundamentos Económicos", cr:7.5, cat:"social"},
+      {id:"s2_6", name:"Algoritmos y Estructuras de Datos", cr:7.5, cat:"ingenieria"}
+    ]},
+    {n:3, subjects:[
+      {id:"s3_1", name:"Ecuaciones Diferenciales", cr:9, cat:"basica"},
+      {id:"s3_2", name:"Circuitos Eléctricos", cr:7.5, cat:"ingenieria"},
+      {id:"s3_3", name:"Fundamentos de Diseño Digital", cr:7.5, cat:"ingenieria"},
+      {id:"s3_4", name:"Bases de Datos", cr:7.5, cat:"ingenieria"},
+      {id:"s3_5", name:"Finanzas Empresariales", cr:7.5, cat:"social"},
+      {id:"s3_6", name:"Paradigmas de Programación", cr:7.5, cat:"ingenieria"},
+      {id:"s3_7", name:"Análisis y Diseño de Algoritmos", cr:7.5, cat:"ingenieria"}
+    ]},
+    {n:4, subjects:[
+      {id:"s4_1", name:"Probabilidad y Estadística", cr:9, cat:"basica"},
+      {id:"s4_2", name:"Matemáticas Avanzadas para la Ingeniería", cr:9, cat:"basica"},
+      {id:"s4_3", name:"Electrónica Analógica", cr:7.5, cat:"basica"},
+      {id:"s4_4", name:"Diseño de Sistemas Digitales", cr:7.5, cat:"ingenieria"},
+      {id:"s4_5", name:"Tecnologías para el Desarrollo de Aplicaciones Web", cr:7.5, cat:"ingenieria"},
+      {id:"s4_6", name:"Sistemas Operativos", cr:7.5, cat:"ingenieria"},
+      {id:"s4_7", name:"Teoría de la Computación", cr:7.5, cat:"ingenieria"}
+    ]},
+    {n:5, subjects:[
+      {id:"s5_1", name:"Procesamiento Digital de Señales", cr:7.5, cat:"ingenieria"},
+      {id:"s5_2", name:"Instrumentación y Control", cr:7.5, cat:"ingenieria"},
+      {id:"s5_3", name:"Arquitectura de Computadoras", cr:7.5, cat:"ingenieria"},
+      {id:"s5_4", name:"Análisis y Diseño de Sistemas", cr:7.5, cat:"ingenieria"},
+      {id:"s5_5", name:"Formulación y Evaluación de Proyectos Informáticos", cr:6, cat:"ingenieria"},
+      {id:"s5_6", name:"Compiladores", cr:7.5, cat:"ingenieria"},
+      {id:"s5_7", name:"Redes de Computadoras", cr:7.5, cat:"ingenieria"}
+    ]},
+    {n:6, subjects:[
+      {id:"s6_1", name:"Sistemas en Chip", cr:7.5, cat:"aplicada"},
+      {id:"s6_2", name:"Optativa A1", cr:7.5, cat:"ingenieria"},
+      {id:"s6_3", name:"Optativa B1", cr:7.5, cat:"ingenieria"},
+      {id:"s6_4", name:"Métodos Cuantitativos para la Toma de Decisiones", cr:7.5, cat:"ingenieria"},
+      {id:"s6_5", name:"Ingeniería de Software", cr:7.5, cat:"ingenieria"},
+      {id:"s6_6", name:"Inteligencia Artificial", cr:7.5, cat:"aplicada"},
+      {id:"s6_7", name:"Aplicaciones para Comunicaciones en Red", cr:7.5, cat:"ingenieria"}
+    ]},
+    {n:7, subjects:[
+      {id:"s7_1", name:"Desarrollo de Aplicaciones Móviles Nativas", cr:7.5, cat:"aplicada"},
+      {id:"s7_2", name:"Optativa A2", cr:7.5, cat:"ingenieria"},
+      {id:"s7_3", name:"Optativa B2", cr:7.5, cat:"ingenieria"},
+      {id:"s7_4", name:"Trabajo Terminal I", cr:12, cat:"aplicada"},
+      {id:"s7_5", name:"Sistemas Distribuidos", cr:7.5, cat:"aplicada"},
+      {id:"s7_6", name:"Administración de Servicios en Red", cr:7.5, cat:"ingenieria"}
+    ]},
+    {n:8, subjects:[
+      {id:"s8_1", name:"Estancia Profesional", cr:3, cat:"complementaria"},
+      {id:"s8_2", name:"Desarrollo de Habilidades Sociales para la Alta Dirección", cr:3, cat:"complementaria"},
+      {id:"s8_3", name:"Trabajo Terminal II", cr:12, cat:"aplicada"},
+      {id:"s8_4", name:"Gestión Empresarial", cr:7.5, cat:"complementaria"},
+      {id:"s8_5", name:"Liderazgo Personal", cr:7.5, cat:"social"}
+    ]}
+  ];
+
+  var TOTAL_CREDITS = 0;
+  var ALL = [];
+  SEMESTERS.forEach(function(s){
+    s.subjects.forEach(function(sub){ TOTAL_CREDITS += sub.cr; ALL.push(sub); });
+  });
+
+  var STORAGE_KEY = "isc-escom-creditos-v1";
+  var THEME_KEY = "isc-escom-tema-v1";
+  var selected = {};
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var arr = JSON.parse(raw);
+        arr.forEach(function(id){ selected[id] = true; });
+      }
+    }catch(e){ /* localStorage no disponible: se sigue usando memoria */ }
+  }
+  function saveState(){
+    try{
+      var ids = Object.keys(selected).filter(function(id){ return selected[id]; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+    }catch(e){ /* no se pudo guardar */ }
+  }
+
+  function loadTheme(){
+    try{
+      var t = localStorage.getItem(THEME_KEY);
+      if(t){ document.documentElement.setAttribute("data-theme", t); }
+    }catch(e){}
+  }
+  function toggleTheme(){
+    var current = document.documentElement.getAttribute("data-theme");
+    var isDark = current === "dark" || (!current && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var next = isDark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+  }
+
+  function fmt(n){
+    return String(Math.round(n*10)/10);
+  }
+
+  var timeline = document.getElementById("timeline");
+  var catList = document.getElementById("catList");
+
+  function buildCatRows(){
+    catList.innerHTML = "";
+    Object.keys(CATS).forEach(function(key){
+      var meta = CATS[key];
+      var row = document.createElement("div");
+      row.className = "cat-row";
+      row.innerHTML =
+        '<span class="lbl"><span class="cat-dot" style="background:var(' + meta.varName + ')"></span>' + meta.label + '</span>' +
+        '<span class="cat-num mono" id="catnum_' + key + '">0/0 cr</span>' +
+        '<div class="cat-track"><div class="cat-fill" id="catfill_' + key + '" style="width:0%; background:var(' + meta.varName + ')"></div></div>';
+      catList.appendChild(row);
+    });
+  }
+
+  function buildTimeline(){
+    timeline.innerHTML = "";
+    SEMESTERS.forEach(function(sem){
+      var semTotal = sem.subjects.reduce(function(a,s){return a+s.cr;},0);
+      var wrap = document.createElement("div");
+      wrap.className = "sem";
+      wrap.id = "sem_" + sem.n;
+
+      var node = document.createElement("div");
+      node.className = "sem-node";
+      node.textContent = sem.n;
+      wrap.appendChild(node);
+
+      var head = document.createElement("div");
+      head.className = "sem-head";
+      head.innerHTML =
+        '<h2>Semestre ' + sem.n + '</h2>' +
+        '<span class="sub"><span class="mono" id="semcr_' + sem.n + '">0/' + fmt(semTotal) + '</span> créditos · <span id="semcount_' + sem.n + '">0/' + sem.subjects.length + '</span> materias</span>' +
+        '<button type="button" data-sem="' + sem.n + '" data-action="toggle">marcar/desmarcar todas</button>';
+      wrap.appendChild(head);
+
+      var cards = document.createElement("div");
+      cards.className = "cards";
+      sem.subjects.forEach(function(sub){
+        var label = document.createElement("label");
+        label.className = "card";
+        label.style.setProperty("--accent-color", "var(" + CATS[sub.cat].varName + ")");
+        label.dataset.id = sub.id;
+        label.dataset.name = sub.name.toLowerCase();
+        label.innerHTML =
+          '<input type="checkbox" data-id="' + sub.id + '">' +
+          '<span class="txt"><span class="name">' + sub.name + '</span>' +
+          '<span class="cr mono">' + fmt(sub.cr) + ' créditos</span></span>';
+        cards.appendChild(label);
+      });
+      wrap.appendChild(cards);
+      timeline.appendChild(wrap);
+    });
+  }
+
+  var gaugeFill = document.getElementById("gaugeFill");
+  var gaugeNum = document.getElementById("gaugeNum");
+  var statusLine = document.getElementById("statusLine");
+  var CIRC = 2 * Math.PI * 60;
+
+  function statusMessage(pct, earned){
+    if(earned === 0) return "Aún no marcas ninguna materia.";
+    if(pct < 25) return "Vas arrancando el plan de estudios.";
+    if(pct < 50) return "Ya llevas buen avance del primer tramo.";
+    if(pct < 75) return "Vas más allá de la mitad del plan.";
+    if(pct < 100) return "Estás cerca de completar el plan.";
+    return "¡Plan de estudios completo!";
+  }
+
+  function recalc(){
+    var earned = 0;
+    var catEarned = {basica:0, ingenieria:0, social:0, aplicada:0, complementaria:0};
+    var catTotal = {basica:0, ingenieria:0, social:0, aplicada:0, complementaria:0};
+
+    ALL.forEach(function(sub){
+      catTotal[sub.cat] += sub.cr;
+      if(selected[sub.id]){
+        earned += sub.cr;
+        catEarned[sub.cat] += sub.cr;
+      }
+    });
+
+    var pct = TOTAL_CREDITS ? (earned / TOTAL_CREDITS) * 100 : 0;
+    var offset = CIRC - (pct/100) * CIRC;
+    gaugeFill.style.strokeDasharray = CIRC.toFixed(1);
+    gaugeFill.style.strokeDashoffset = offset.toFixed(1);
+    gaugeNum.textContent = fmt(earned);
+    statusLine.textContent = statusMessage(pct, earned) + "  (" + Math.round(pct) + "%)";
+
+    Object.keys(CATS).forEach(function(key){
+      var num = document.getElementById("catnum_" + key);
+      var fill = document.getElementById("catfill_" + key);
+      var t = catTotal[key] || 1;
+      num.textContent = fmt(catEarned[key]) + "/" + fmt(catTotal[key]) + " cr";
+      fill.style.width = Math.min(100, (catEarned[key]/t)*100) + "%";
+    });
+
+    SEMESTERS.forEach(function(sem){
+      var e = 0, tcr = 0, count = 0;
+      sem.subjects.forEach(function(sub){
+        tcr += sub.cr;
+        if(selected[sub.id]){ e += sub.cr; count++; }
+      });
+      document.getElementById("semcr_" + sem.n).textContent = fmt(e) + "/" + fmt(tcr);
+      document.getElementById("semcount_" + sem.n).textContent = count + "/" + sem.subjects.length;
+      var semEl = document.getElementById("sem_" + sem.n);
+      semEl.classList.toggle("complete", count === sem.subjects.length);
+    });
+  }
+
+  function syncCardVisual(id){
+    var card = timeline.querySelector('.card[data-id="' + id + '"]');
+    if(!card) return;
+    card.classList.toggle("checked", !!selected[id]);
+    var cb = card.querySelector("input[type=checkbox]");
+    cb.checked = !!selected[id];
+  }
+
+  timeline.addEventListener("change", function(e){
+    if(e.target.matches("input[type=checkbox]")){
+      var id = e.target.dataset.id;
+      selected[id] = e.target.checked;
+      syncCardVisual(id);
+      recalc();
+      saveState();
+    }
+  });
+
+  timeline.addEventListener("click", function(e){
+    var btn = e.target.closest('button[data-action="toggle"]');
+    if(!btn) return;
+    var n = parseInt(btn.dataset.sem, 10);
+    var sem = SEMESTERS.filter(function(s){return s.n===n;})[0];
+    var allChecked = sem.subjects.every(function(sub){ return selected[sub.id]; });
+    sem.subjects.forEach(function(sub){
+      selected[sub.id] = !allChecked;
+      syncCardVisual(sub.id);
+    });
+    recalc();
+    saveState();
+  });
+
+  document.getElementById("selectAllBtn").addEventListener("click", function(){
+    ALL.forEach(function(sub){ selected[sub.id] = true; syncCardVisual(sub.id); });
+    recalc(); saveState();
+  });
+  document.getElementById("clearAllBtn").addEventListener("click", function(){
+    ALL.forEach(function(sub){ selected[sub.id] = false; syncCardVisual(sub.id); });
+    recalc(); saveState();
+  });
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    if(!confirm("¿Borrar tu selección guardada en este navegador?")) return;
+    ALL.forEach(function(sub){ selected[sub.id] = false; syncCardVisual(sub.id); });
+    recalc();
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    showToast("Datos borrados");
+  });
+
+  document.getElementById("searchBox").addEventListener("input", function(e){
+    var q = e.target.value.trim().toLowerCase();
+    var cards = timeline.querySelectorAll(".card");
+    cards.forEach(function(c){
+      c.classList.toggle("hidden", q.length > 0 && c.dataset.name.indexOf(q) === -1);
+    });
+    var sems = timeline.querySelectorAll(".sem");
+    sems.forEach(function(semEl){
+      var visible = semEl.querySelectorAll(".card:not(.hidden)").length;
+      semEl.style.display = visible === 0 ? "none" : "";
+    });
+  });
+
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 1800);
+  }
+
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    var lines = [];
+    var earned = 0;
+    SEMESTERS.forEach(function(sem){
+      var picked = sem.subjects.filter(function(s){ return selected[s.id]; });
+      if(picked.length){
+        lines.push("Semestre " + sem.n + ":");
+        picked.forEach(function(s){ lines.push("  - " + s.name + " (" + fmt(s.cr) + " cr)"); earned += s.cr; });
+      }
+    });
+    var header = "Créditos acreditados: " + fmt(earned) + "/" + TOTAL_CREDITS +
+      " (" + Math.round((earned/TOTAL_CREDITS)*100) + "%) — ISC ESCOM Plan 2020\n\n";
+    var text = header + (lines.length ? lines.join("\n") : "Sin materias marcadas.");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        showToast("Resumen copiado");
+      }).catch(function(){
+        showToast("No se pudo copiar");
+      });
+    }else{
+      showToast("Copiado no disponible en este navegador");
+    }
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", toggleTheme);
+
+  loadTheme();
+  loadState();
+  buildCatRows();
+  buildTimeline();
+  ALL.forEach(function(sub){ syncCardVisual(sub.id); });
+  recalc();
+})();
+</script>
+</body>
+</html>
